@@ -109,50 +109,36 @@
       </div>
     </div>
 
-    <!-- Vehicle Status -->
+    <!-- Front-Cam + Vehicle Status -->
     <div class="panel status-panel">
-      <div class="status-title">VEHICLE STATUS</div>
-      <div class="car-visual">
-        <div class="car-road"></div>
-        <div class="car-glow" id="carGlow"></div>
-        <svg width="220" height="260" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <line x1="110" y1="240" x2="110" y2="200" stroke="rgba(30,144,255,0.2)" stroke-width="3" stroke-dasharray="8 8"/>
-          <ellipse cx="110" cy="245" rx="85" ry="12" fill="rgba(30,144,255,0.12)"/>
-          <rect x="32" y="165" width="156" height="60" rx="10" fill="#0d1a30"/>
-          <rect x="22" y="175" width="176" height="50" rx="8" fill="#0b1628"/>
-          <rect x="18" y="205" width="184" height="18" rx="4" fill="#08111f"/>
-          <path d="M55 165 C65 130, 90 110, 110 108 C130 110, 155 130, 165 165 Z" fill="#0d1a30"/>
-          <path d="M60 165 C70 132, 92 115, 110 113 C128 115, 150 132, 160 165 Z" fill="#091422"/>
-          <path d="M65 163 C75 138, 94 122, 110 120 C126 122, 145 138, 155 163 Z" fill="rgba(30,144,255,0.15)" stroke="rgba(30,144,255,0.3)" stroke-width="1"/>
-          <path d="M75 158 C82 140, 96 128, 108 126" stroke="rgba(255,255,255,0.12)" stroke-width="2" fill="none"/>
-          <path d="M32 178 C40 160, 70 158, 110 157 C150 158, 180 160, 188 178" fill="#0c1828" stroke="rgba(30,144,255,0.2)" stroke-width="1"/>
-          <ellipse cx="52" cy="185" rx="20" ry="8" fill="#0a1525"/>
-          <ellipse cx="168" cy="185" rx="20" ry="8" fill="#0a1525"/>
-          <ellipse cx="52" cy="185" rx="18" ry="6" fill="rgba(30,144,255,0.25)"/>
-          <ellipse cx="52" cy="185" rx="12" ry="4" fill="rgba(100,180,255,0.5)"/>
-          <ellipse cx="52" cy="185" rx="6" ry="2" fill="rgba(200,230,255,0.9)"/>
-          <ellipse cx="168" cy="185" rx="18" ry="6" fill="rgba(30,144,255,0.25)"/>
-          <ellipse cx="168" cy="185" rx="12" ry="4" fill="rgba(100,180,255,0.5)"/>
-          <ellipse cx="168" cy="185" rx="6" ry="2" fill="rgba(200,230,255,0.9)"/>
-          <path d="M42 190 L5 240" stroke="rgba(30,144,255,0.12)" stroke-width="16" stroke-linecap="round"/>
-          <path d="M62 190 L30 240" stroke="rgba(30,144,255,0.08)" stroke-width="10" stroke-linecap="round"/>
-          <path d="M178 190 L215 240" stroke="rgba(30,144,255,0.12)" stroke-width="16" stroke-linecap="round"/>
-          <path d="M158 190 L190 240" stroke="rgba(30,144,255,0.08)" stroke-width="10" stroke-linecap="round"/>
-          <rect x="75" y="200" width="70" height="16" rx="4" fill="#061020"/>
-          <rect x="78" y="202" width="64" height="3" rx="1" fill="rgba(30,144,255,0.3)"/>
-          <rect x="78" y="207" width="64" height="3" rx="1" fill="rgba(30,144,255,0.2)"/>
-          <rect x="78" y="212" width="64" height="2" rx="1" fill="rgba(30,144,255,0.15)"/>
-          <circle cx="110" cy="200" r="5" fill="rgba(30,144,255,0.6)" stroke="rgba(30,144,255,0.8)" stroke-width="1"/>
-          <ellipse cx="60" cy="222" rx="26" ry="10" fill="#050c18"/>
-          <ellipse cx="60" cy="222" rx="22" ry="8" fill="#0a1525"/>
-          <ellipse cx="60" cy="222" rx="16" ry="6" fill="#06101e" stroke="rgba(30,144,255,0.3)" stroke-width="1"/>
-          <ellipse cx="60" cy="222" rx="6" ry="2.5" fill="rgba(30,144,255,0.5)"/>
-          <ellipse cx="160" cy="222" rx="26" ry="10" fill="#050c18"/>
-          <ellipse cx="160" cy="222" rx="22" ry="8" fill="#0a1525"/>
-          <ellipse cx="160" cy="222" rx="16" ry="6" fill="#06101e" stroke="rgba(30,144,255,0.3)" stroke-width="1"/>
-          <ellipse cx="160" cy="222" rx="6" ry="2.5" fill="rgba(30,144,255,0.5)"/>
-          <path d="M22 195 L198 195" stroke="rgba(30,144,255,0.15)" stroke-width="1"/>
-        </svg>
+      <div class="status-title">🎥 FRONT CAMERA — LIVE VIEW</div>
+
+      <!-- Video cam wrapper -->
+      <div class="cam-wrap">
+        <div class="cam-hud-overlay"></div>
+        <div class="cam-corner tl"></div>
+        <div class="cam-corner tr"></div>
+        <div class="cam-corner bl"></div>
+        <div class="cam-corner br"></div>
+
+        <video id="frontCamVideo" src="sdv.mp4" muted loop playsinline></video>
+
+        <!-- Speed HUD -->
+        <div class="cam-speed-hud">
+          <span class="cam-speed-val" id="camSpeedVal">0</span>
+          <span class="cam-speed-unit">km/h</span>
+        </div>
+        <!-- Playback rate badge -->
+        <div class="cam-rate-badge" id="camRateBadge">1.0×</div>
+        <!-- Paused overlay -->
+        <div class="cam-paused-overlay hidden" id="camPausedOverlay">
+          <span>⏸</span><span>BRAKING</span>
+        </div>
+        <!-- Pothole warning -->
+        <div class="pothole-alert hidden" id="potholeAlert">
+          <span class="pothole-icon">⚠️</span>
+          <span class="pothole-text">POTHOLE NEAR!</span>
+        </div>
       </div>
 
       <div class="all-normal" id="systemStatus">✓ All Systems Normal</div>
@@ -164,11 +150,7 @@
         <span class="wi wi-orange" id="wi-pressure" title="Pressure">⚠️</span>
         <span class="wi wi-red"    id="wi-belt"     title="Seatbelt">🔔</span>
       </div>
-      <div class="dots">
-        <div class="dot active"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-      </div>
+      <div class="cam-glow" id="carGlow"></div>
     </div>
 
     <!-- Right Column -->

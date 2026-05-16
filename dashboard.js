@@ -46,8 +46,109 @@ const GEAR_SPEED_LIMITS = [0, 30, 60, 100, 140, 180, 240];
 const SPEED_LIMIT = 120;
 
 /* ──────────────────────────────────────────────
-   DOM REFERENCES
+   FRONT-CAM VIDEO — Pothole timestamps (seconds)
+   These mark moments in sdv.mp4 where a pothole
+   is visible. Edit to match your actual video.
    ────────────────────────────────────────────── */
+const POTHOLE_TIMESTAMPS = [5, 18, 34, 52, 70, 90]; // seconds into video
+const POTHOLE_WINDOW     = 2.5;  // warn ±2.5s around each timestamp
+
+/* DOM refs for camera */
+let camVideo, camSpeedVal, camRateBadge, camPausedOverlay, potholeAlert;
+
+function initCamVideo() {
+  camVideo         = document.getElementById('frontCamVideo');
+  camSpeedVal      = document.getElementById('camSpeedVal');
+  camRateBadge     = document.getElementById('camRateBadge');
+  camPausedOverlay = document.getElementById('camPausedOverlay');
+  potholeAlert     = document.getElementById('potholeAlert');
+
+  if (!camVideo) return;
+  // Autoplay on first user gesture (browsers block autoplay otherwise)
+  camVideo.play().catch(() => {
+    document.addEventListener('click', () => camVideo.play(), { once: true });
+    document.addEventListener('keydown', () => camVideo.play(), { once: true });
+  });
+}
+
+let potholeAlertTimeout = null;
+
+function updateCamVideo() {
+  if (!camVideo) return;
+  const spd = state.speed;
+
+  /* ── UPDATE speed HUD ── */
+  camSpeedVal.textContent = Math.round(spd);
+
+  /* ── PLAYBACK RATE ──
+     speed 0       → paused (brake applied) or 0.05× idle
+     speed 1-40    → 0.3× – 1.0× (slow, city feel)
+     speed 40-120  → 1.0× – 2.5× (normal to fast)
+     speed 120-240 → 2.5× – 4.0× (highway, very fast)
+  */
+  if (state.braking && spd < 5) {
+    // Nearly stopped with brake — pause video
+    if (!camVideo.paused) camVideo.pause();
+    camPausedOverlay.classList.remove('hidden');
+    camRateBadge.textContent = '⏸';
+    camRateBadge.className = 'cam-rate-badge fast';
+  } else {
+    if (camVideo.paused) camVideo.play().catch(()=>{});
+    camPausedOverlay.classList.add('hidden');
+
+    let rate;
+    if (spd <= 0) {
+      rate = 0.08; // idle crawl
+    } else if (spd <= 40) {
+      rate = 0.3 + (spd / 40) * 0.7;       // 0.3 → 1.0
+    } else if (spd <= 120) {
+      rate = 1.0 + ((spd - 40) / 80) * 1.5; // 1.0 → 2.5
+    } else {
+      rate = 2.5 + ((spd - 120) / 120) * 1.5; // 2.5 → 4.0
+    }
+    // Braking: scale rate down proportionally
+    if (state.braking) rate = Math.max(0.05, rate * 0.25);
+
+    rate = Math.min(4, Math.max(0.05, rate));
+    camVideo.playbackRate = rate;
+
+    const rateStr = rate.toFixed(1) + '×';
+    camRateBadge.textContent = rateStr;
+    camRateBadge.className = 'cam-rate-badge' +
+      (rate >= 3 ? ' vfast' : rate >= 1.5 ? ' fast' : '');
+  }
+
+  /* ── POTHOLE DETECTION ──
+     If current video time is near a pothole timestamp AND speed > 40,
+     show the pothole warning.
+  */
+  if (spd > 40) {
+    const t = camVideo.currentTime;
+    const nearPothole = POTHOLE_TIMESTAMPS.some(
+      pt => Math.abs(t - pt) < POTHOLE_WINDOW
+    );
+    if (nearPothole) {
+      potholeAlert.classList.remove('hidden');
+      // Also fire a dashboard alert (non-spamming)
+      if (!potholeAlertTimeout) {
+        queueAlert('overheat', '🕳️', 'POTHOLE DETECTED',
+          `Pothole ahead — speed ${Math.round(spd)} km/h. Slow down!`);
+        potholeAlertTimeout = setTimeout(() => { potholeAlertTimeout = null; }, 6000);
+      }
+    } else {
+      potholeAlert.classList.add('hidden');
+    }
+  } else {
+    potholeAlert.classList.add('hidden');
+  }
+
+  /* ── CAR GLOW intensity reflects speed ── */
+  const glowIntensity = 0.2 + (spd / 240) * 0.6;
+  document.getElementById('carGlow').style.background =
+    `radial-gradient(ellipse, rgba(30,144,255,${glowIntensity}) 0%, transparent 70%)`;
+}
+
+
 const $ = id => document.getElementById(id);
 const speedValEl    = $('speedVal');
 const rpmValEl      = $('rpmVal');
@@ -70,7 +171,6 @@ const alertIconEl   = $('alertIcon');
 const alertTitleEl  = $('alertTitle');
 const alertMsgEl    = $('alertMsg');
 const alertBadge    = $('alertBadge');
-const carGlow       = $('carGlow');
 
 /* ──────────────────────────────────────────────
    CANVAS DRAWING — SPEEDOMETER
@@ -531,13 +631,10 @@ function physicsLoop(timestamp) {
     : 80 + (state.speed / 240) * 38 + (state.rpm > 5 ? 8 : 0) + (Math.random() * 3 - 1.5);
   state.engineTemp += (targetTemp - state.engineTemp) * 0.015;
 
-  // ── CAR GLOW INTENSITY ──
-  const glowIntensity = 0.2 + (state.speed / 240) * 0.6;
-  carGlow.style.background = `radial-gradient(ellipse, rgba(30,144,255,${glowIntensity}) 0%, transparent 70%)`;
-
   // ── RENDER ──
   renderDashboard();
   checkAlerts();
+  updateCamVideo();
 
   requestAnimationFrame(physicsLoop);
 }
@@ -708,6 +805,9 @@ updateTempDisplay();
 
 // Start physics loop
 requestAnimationFrame(physicsLoop);
+
+// Init front camera
+initCamVideo();
 
 // Boot message
 setTimeout(() => {

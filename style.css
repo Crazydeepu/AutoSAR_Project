@@ -198,12 +198,9 @@ body {
 .drive-info-label  { font-size:11px; color:var(--text-dim); }
 .drive-info-val    { font-family:'Orbitron',monospace; font-size:16px; font-weight:600; color:var(--text); }
 
-/* ── VEHICLE STATUS ── */
-.status-panel      { grid-column:2; grid-row:1/3; display:flex; flex-direction:column; align-items:center; padding:18px 20px 14px; }
-.status-title      { font-family:'Orbitron',monospace; font-size:11px; letter-spacing:3px; color:var(--text-dim); margin-bottom:10px; align-self:flex-start; }
-.car-visual        { flex:1; display:flex; align-items:center; justify-content:center; position:relative; width:100%; }
-.car-glow          { position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); width:180px; height:40px; background:radial-gradient(ellipse,rgba(30,144,255,0.35) 0%,transparent 70%); filter:blur(8px); transition:background 0.5s; }
-.car-road          { position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); width:300px; height:60px; background:linear-gradient(to bottom,rgba(10,30,60,0.7),transparent); border-radius:50%; }
+/* ── VEHICLE STATUS / FRONT CAM ── */
+.status-panel      { grid-column:2; grid-row:1/3; display:flex; flex-direction:column; align-items:center; padding:14px 16px 12px; gap:10px; }
+.status-title      { font-family:'Orbitron',monospace; font-size:11px; letter-spacing:2px; color:var(--text-dim); align-self:flex-start; }
 
 .all-normal {
   margin:14px 0 10px;
@@ -315,6 +312,120 @@ body {
 .weather-val    { font-family:'Orbitron',monospace; font-size:28px; font-weight:700; color:#fff; }
 .weather-desc   { font-size:12px; color:var(--text-dim); margin-top:2px; }
 .weather-icon   { font-size:32px; text-align:center; }
+
+/* ══════════════════════════════════════════
+   FRONT-CAM VIDEO PANEL
+   ══════════════════════════════════════════ */
+.cam-wrap {
+  position: relative;
+  width: 100%; flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 30px rgba(30,144,255,0.2);
+}
+
+#frontCamVideo {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cam-hud-overlay {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px
+  );
+  pointer-events: none; z-index: 2;
+}
+
+.cam-corner {
+  position: absolute; width: 22px; height: 22px;
+  border-color: rgba(30,144,255,0.85); border-style: solid;
+  z-index: 3; pointer-events: none;
+}
+.cam-corner.tl { top:8px;  left:8px;  border-width:2px 0 0 2px; }
+.cam-corner.tr { top:8px;  right:8px; border-width:2px 2px 0 0; }
+.cam-corner.bl { bottom:8px; left:8px; border-width:0 0 2px 2px; }
+.cam-corner.br { bottom:8px; right:8px; border-width:0 2px 2px 0; }
+
+.cam-speed-hud {
+  position: absolute; bottom:12px; left:14px;
+  display: flex; align-items:baseline; gap:4px;
+  z-index:4; pointer-events:none;
+  background: rgba(0,0,0,0.55);
+  padding:4px 10px; border-radius:8px;
+  border:1px solid rgba(30,144,255,0.3);
+  backdrop-filter: blur(6px);
+}
+.cam-speed-val {
+  font-family:'Orbitron',monospace;
+  font-size:22px; font-weight:800; color:#fff;
+  text-shadow:0 0 14px rgba(30,144,255,0.8);
+}
+.cam-speed-unit {
+  font-family:'Orbitron',monospace;
+  font-size:10px; color:var(--blue);
+}
+
+.cam-rate-badge {
+  position:absolute; top:12px; right:14px;
+  font-family:'Orbitron',monospace;
+  font-size:12px; font-weight:700; color:var(--blue);
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(30,144,255,0.4);
+  border-radius:6px; padding:3px 8px;
+  z-index:4; pointer-events:none;
+  backdrop-filter:blur(4px);
+  transition:color 0.3s, border-color 0.3s;
+}
+.cam-rate-badge.fast  { color:#ffd600; border-color:rgba(255,214,0,0.5); }
+.cam-rate-badge.vfast { color:#ff6d00; border-color:rgba(255,109,0,0.5); }
+
+.cam-paused-overlay {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px;
+  background:rgba(255,48,64,0.2);
+  z-index:5; pointer-events:none;
+  font-family:'Orbitron',monospace;
+  font-size:18px; font-weight:800; color:#ff3040;
+  letter-spacing:3px;
+  animation:brakePulse 0.7s ease-in-out infinite alternate;
+}
+.cam-paused-overlay span:first-child { font-size:40px; }
+@keyframes brakePulse {
+  from { background:rgba(255,48,64,0.1); }
+  to   { background:rgba(255,48,64,0.3); }
+}
+
+.pothole-alert {
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  display:flex; align-items:center; gap:10px;
+  background:rgba(255,109,0,0.92);
+  border:2px solid #ff8c00;
+  border-radius:12px; padding:10px 22px;
+  z-index:6; pointer-events:none;
+  font-family:'Orbitron',monospace;
+  font-weight:800; letter-spacing:2px;
+  animation:potholeFlash 0.45s ease-in-out infinite alternate;
+}
+.pothole-icon { font-size:26px; }
+.pothole-text { font-size:15px; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.5); }
+@keyframes potholeFlash {
+  from { box-shadow:0 0 20px rgba(255,109,0,0.5); transform:translate(-50%,-50%) scale(1); }
+  to   { box-shadow:0 0 40px rgba(255,109,0,0.9); transform:translate(-50%,-50%) scale(1.04); }
+}
+
+.cam-glow {
+  width:100%; height:5px; border-radius:3px;
+  background:radial-gradient(ellipse,rgba(30,144,255,0.4) 0%,transparent 70%);
+  transition:background 0.5s;
+}
 
 /* ══════════════════════════════════════════
    KEYBOARD PRESS VISUAL FEEDBACK
