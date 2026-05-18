@@ -1,0 +1,6 @@
+services:
+  sdv-dashboard:
+    build: .
+    container_name: sdv-dashboard
+    ports:
+      - "3000:80"
